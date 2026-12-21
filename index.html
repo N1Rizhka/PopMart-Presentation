@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Christmas Hangout: Who's Most Likely?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #f6efe4;
+        --card: #fffdf8;
+        --ink: #2a2118;
+        --muted: #6d5d4d;
+        --line: #e4d5c3;
+        --pine: #1f6b45;
+        --pine-dark: #154c31;
+        --cranberry: #b4233a;
+        --gold: #c4922a;
+        --chip: #f3e6d4;
+        --chip-on: #1f6b45;
+        --shadow: 0 10px 30px rgba(70, 42, 18, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: Nunito, "Trebuchet MS", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(196, 146, 42, 0.16), transparent 28%),
+          radial-gradient(circle at top right, rgba(180, 35, 58, 0.12), transparent 26%),
+          var(--paper);
+      }
+
+      .wrap {
+        width: min(760px, calc(100% - 28px));
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .banner {
+        background: linear-gradient(135deg, var(--pine-dark), var(--pine));
+        color: white;
+        border-radius: 18px 18px 0 0;
+        padding: 28px 28px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .banner::after {
+        content: "";
+        position: absolute;
+        inset: auto -20px -40px auto;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 800;
+        color: #f3d48a;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: Fraunces, Georgia, serif;
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(28px, 5vw, 40px);
+        line-height: 1.15;
+      }
+
+      .banner p {
+        margin: 12px 0 0;
+        max-width: 52ch;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.5;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-top: 0;
+        padding: 22px 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .stack .card {
+        margin-top: 14px;
+        border-top: 1px solid var(--line);
+        border-radius: 14px;
+      }
+
+      .stack > .card:first-child {
+        margin-top: 0;
+        border-top: 0;
+        border-radius: 0;
+      }
+
+      .card.footer-card {
+        border-radius: 0 0 18px 18px;
+      }
+
+      .progress {
+        height: 8px;
+        background: #eadccb;
+        border-radius: 99px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+
+      .progress > span {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: linear-gradient(90deg, var(--cranberry), var(--gold));
+      }
+
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .section-label {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f8e7ea;
+        color: var(--cranberry);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .section-label.est {
+        background: #e7f3ec;
+        color: var(--pine-dark);
+      }
+
+      .question {
+        font-size: 20px;
+        line-height: 1.35;
+        margin-bottom: 16px;
+      }
+
+      .required {
+        color: var(--cranberry);
+      }
+
+      .names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .names button {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--chip);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .names button[aria-pressed="true"] {
+        background: var(--chip-on);
+        border-color: var(--chip-on);
+        color: white;
+      }
+
+      .error {
+        display: none;
+        margin-top: 12px;
+        color: var(--cranberry);
+        font-weight: 800;
+      }
+
+      .error.show {
+        display: block;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      button.primary,
+      button.ghost,
+      a.ghost {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 18px;
+        font: inherit;
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      button.primary {
+        background: var(--pine);
+        color: white;
+      }
+
+      button.ghost,
+      a.ghost {
+        background: transparent;
+        color: var(--pine-dark);
+        border: 1px solid var(--line);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .thanks h2,
+      .results h2 {
+        font-size: 30px;
+        margin-bottom: 8px;
+      }
+
+      .thanks p,
+      .results p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .leaderboard,
+      .result-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .leader,
+      .result-item {
+        display: grid;
+        gap: 4px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fffaf3;
+      }
+
+      .leader strong,
+      .result-item strong {
+        font-size: 18px;
+      }
+
+      .tiny {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .host-link {
+        display: inline-block;
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 640px) {
+        .banner,
+        .card {
+          padding-left: 18px;
+          padding-right: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <section id="form-view">
+        <header class="banner">
+          <p class="eyebrow">Christmas friends hangout</p>
+          <h1>Who's Most Likely?</h1>
+          <p>
+            Vote for one friend on every question. 14 chaotic "who's most likely"
+            situations, then 6 "who's the ___est" awards. Results stay hidden until
+            the host opens them.
+          </p>
+        </header>
+
+        <form id="game-form" class="stack" novalidate>
+          <div class="card">
+            <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+            <div class="meta">
+              <span id="progress-label">0 of 21 answered</span>
+              <span>One vote per question</span>
+            </div>
+          </div>
+
+          <div id="questions"></div>
+
+          <div class="card footer-card">
+            <p id="form-error" class="error">Pick a name for every question before you submit.</p>
+            <div class="actions">
+              <button class="primary" type="submit">Submit</button>
+              <button class="ghost" type="button" id="clear-form">Clear form</button>
+            </div>
+            <a class="host-link" href="#results" id="open-results">Host: view results</a>
+          </div>
+        </form>
+      </section>
+
+      <section id="thanks-view" class="hidden">
+        <header class="banner">
+          <p class="eyebrow">Response recorded</p>
+          <h1>You're in the chaos.</h1>
+        </header>
+        <div class="card footer-card thanks">
+          <h2>Thanks, <span id="thanks-name">friend</span>.</h2>
+          <p>Your votes are saved on this device. Pass the phone, or send the next person in.</p>
+          <div class="actions">
+            <button class="primary" type="button" id="another-response">Submit another response</button>
+            <button class="ghost" type="button" id="thanks-results">View results</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results-view" class="hidden">
+        <header class="banner">
+          <p class="eyebrow">Host reveal</p>
+          <h1>The votes are in.</h1>
+        </header>
+        <div class="card footer-card results">
+          <h2>Christmas awards</h2>
+          <p id="results-summary">No responses yet. Fill out the form first.</p>
+          <div id="leaderboard" class="leaderboard"></div>
+          <div id="result-list" class="result-list"></div>
+          <div class="actions">
+            <button class="primary" type="button" id="back-to-form">Back to the form</button>
+            <button class="ghost" type="button" id="reset-votes">Reset all votes</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="questions.js"></script>
+    <script>
+      const STORAGE_KEY = "christmas-whos-most-likely-votes";
+      const questionsEl = document.getElementById("questions");
+      const formEl = document.getElementById("game-form");
+      const formView = document.getElementById("form-view");
+      const thanksView = document.getElementById("thanks-view");
+      const resultsView = document.getElementById("results-view");
+      const answers = {};
+
+      function loadVotes() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        } catch (error) {
+          return [];
+        }
+      }
+
+      function saveVotes(votes) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(votes));
+      }
+
+      function renderNameButtons(questionId) {
+        return FRIENDS.map(function (name) {
+          return (
+            '<button type="button" data-question="' +
+            questionId +
+            '" data-name="' +
+            name +
+            '" aria-pressed="false">' +
+            name +
+            "</button>"
+          );
+        }).join("");
+      }
+
+      function renderQuestions() {
+        const voterCard =
+          '<article class="card" data-card="voter">' +
+          '<div class="section-label">Start here</div>' +
+          '<h2 class="question">What\'s your name? <span class="required">*</span></h2>' +
+          '<div class="names">' +
+          renderNameButtons("voter") +
+          "</div></article>";
+
+        const questionCards = QUESTIONS.map(function (question, index) {
+          const section =
+            index === 0
+              ? '<div class="section-label">Round 1 · Who\'s most likely</div>'
+              : index === 14
+                ? '<div class="section-label est">Round 2 · Who\'s the ___est</div>'
+                : "";
+          return (
+            '<article class="card" data-card="' +
+            question.id +
+            '">' +
+            section +
+            '<h2 class="question">' +
+            question.text +
+            ' <span class="required">*</span></h2>' +
+            '<div class="names">' +
+            renderNameButtons(question.id) +
+            "</div></article>"
+          );
+        }).join("");
+
+        questionsEl.innerHTML = voterCard + questionCards;
+      }
+
+      function updateProgress() {
+        const total = QUESTIONS.length + 1;
+        const done = Object.keys(answers).length;
+        document.getElementById("progress-bar").style.width = (done / total) * 100 + "%";
+        document.getElementById("progress-label").textContent = done + " of " + total + " answered";
+      }
+
+      function showView(view) {
+        formView.classList.toggle("hidden", view !== "form");
+        thanksView.classList.toggle("hidden", view !== "thanks");
+        resultsView.classList.toggle("hidden", view !== "results");
+        window.scrollTo(0, 0);
+      }
+
+      function resetForm() {
+        Object.keys(answers).forEach(function (key) {
+          delete answers[key];
+        });
+        document.querySelectorAll(".names button").forEach(function (button) {
+          button.setAttribute("aria-pressed", "false");
+        });
+        document.getElementById("form-error").classList.remove("show");
+        updateProgress();
+      }
+
+      function countVotes(votes) {
+        const overall = {};
+        FRIENDS.forEach(function (name) {
+          overall[name] = 0;
+        });
+
+        const perQuestion = QUESTIONS.map(function (question) {
+          const counts = {};
+          votes.forEach(function (vote) {
+            const pick = vote.answers[question.id];
+            if (!pick) return;
+            counts[pick] = (counts[pick] || 0) + 1;
+            overall[pick] += 1;
+          });
+          const ranking = Object.keys(counts)
+            .map(function (name) {
+              return { name: name, votes: counts[name] };
+            })
+            .sort(function (a, b) {
+              return b.votes - a.votes || a.name.localeCompare(b.name);
+            });
+          return { question: question, ranking: ranking };
+        });
+
+        const overallRanking = Object.keys(overall)
+          .map(function (name) {
+            return { name: name, votes: overall[name] };
+          })
+          .filter(function (entry) {
+            return entry.votes > 0;
+          })
+          .sort(function (a, b) {
+            return b.votes - a.votes || a.name.localeCompare(b.name);
+          });
+
+        return { perQuestion: perQuestion, overallRanking: overallRanking };
+      }
+
+      function renderResults() {
+        const votes = loadVotes();
+        const summary = document.getElementById("results-summary");
+        const leaderboard = document.getElementById("leaderboard");
+        const resultList = document.getElementById("result-list");
+
+        if (!votes.length) {
+          summary.textContent = "No responses yet. Fill out the form first.";
+          leaderboard.innerHTML = "";
+          resultList.innerHTML = "";
+          return;
+        }
+
+        const tallies = countVotes(votes);
+        summary.textContent =
+          votes.length +
+          (votes.length === 1 ? " response" : " responses") +
+          " collected. Highest vote-getters across every question:";
+
+        leaderboard.innerHTML = tallies.overallRanking
+          .slice(0, 5)
+          .map(function (entry, index) {
+            return (
+              '<div class="leader"><span class="tiny">#' +
+              (index + 1) +
+              " most voted</span><strong>" +
+              entry.name +
+              "</strong><span class=\"tiny\">" +
+              entry.votes +
+              " votes</span></div>"
+            );
+          })
+          .join("");
+
+        resultList.innerHTML = tallies.perQuestion
+          .map(function (item) {
+            const winner = item.ranking[0];
+            const ranking = item.ranking
+              .map(function (entry) {
+                return entry.name + " (" + entry.votes + ")";
+              })
+              .join(" · ");
+            return (
+              '<article class="result-item"><span class="tiny">' +
+              item.question.text +
+              "</span><strong>" +
+              (winner ? winner.name : "No votes") +
+              "</strong><span class=\"tiny\">" +
+              (ranking || "No votes yet") +
+              "</span></article>"
+            );
+          })
+          .join("");
+      }
+
+      questionsEl.addEventListener("click", function (event) {
+        const button = event.target.closest("button[data-question]");
+        if (!button) return;
+        const questionId = button.getAttribute("data-question");
+        const name = button.getAttribute("data-name");
+        answers[questionId] = name;
+        questionsEl.querySelectorAll('button[data-question="' + questionId + '"]').forEach(function (peer) {
+          peer.setAttribute("aria-pressed", peer === button ? "true" : "false");
+        });
+        updateProgress();
+      });
+
+      formEl.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const missing = !answers.voter || QUESTIONS.some(function (question) {
+          return !answers[question.id];
+        });
+        if (missing) {
+          document.getElementById("form-error").classList.add("show");
+          const firstMissing = !answers.voter
+            ? document.querySelector('[data-card="voter"]')
+            : document.querySelector(
+                '[data-card="' +
+                  QUESTIONS.find(function (question) {
+                    return !answers[question.id];
+                  }).id +
+                  '"]'
+              );
+          if (firstMissing) firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+
+        const votes = loadVotes();
+        votes.push({
+          voter: answers.voter,
+          answers: QUESTIONS.reduce(function (acc, question) {
+            acc[question.id] = answers[question.id];
+            return acc;
+          }, {}),
+          submittedAt: new Date().toISOString(),
+        });
+        saveVotes(votes);
+        document.getElementById("thanks-name").textContent = answers.voter;
+        resetForm();
+        showView("thanks");
+      });
+
+      document.getElementById("clear-form").addEventListener("click", resetForm);
+      document.getElementById("another-response").addEventListener("click", function () {
+        showView("form");
+      });
+      document.getElementById("thanks-results").addEventListener("click", function () {
+        renderResults();
+        showView("results");
+      });
+      document.getElementById("open-results").addEventListener("click", function (event) {
+        event.preventDefault();
+        renderResults();
+        showView("results");
+      });
+      document.getElementById("back-to-form").addEventListener("click", function () {
+        showView("form");
+      });
+      document.getElementById("reset-votes").addEventListener("click", function () {
+        if (confirm("Clear every saved vote on this device?")) {
+          saveVotes([]);
+          renderResults();
+        }
+      });
+
+      renderQuestions();
+      updateProgress();
+      if (location.hash === "#results") {
+        renderResults();
+        showView("results");
+      }
+    </script>
+  </body>
+</html>
